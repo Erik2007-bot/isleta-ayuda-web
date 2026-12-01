@@ -74,7 +74,16 @@ test("navegación offline conserva URL, tema, interfaz responsive y error accesi
   await expect(page.getByRole("alert")).toContainText("No se ha podido conectar con el servidor");
   await expect(page.locator("article")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(await page.locator(".header__image").evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+  await expect(page.locator(".header__image")).toHaveAttribute("src", "/images/logo-isleta-ayuda.webp");
+  await page.goto("/");
+  const logo = page.locator(".inicio__logo");
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveAttribute("alt", "");
+  expect(await logo.evaluate(async (image) => {
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight, image.loading];
+  })).toEqual([228, 152, "auto"]);
+  await page.goBack();
   await page.getByRole("button", { name: /Limpiar búsqueda/ }).click();
   await expect(page.getByRole("searchbox")).toHaveValue("");
   await expect(page).toHaveURL(/categoria=alimentacion/);

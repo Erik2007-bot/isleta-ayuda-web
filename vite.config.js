@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => {
       },
       workbox: {
         cacheId: 'isleta-ayuda',
-        globPatterns: ['index.html', 'registerSW.js', 'assets/**/*.{js,css,png,svg,woff,woff2}', 'images/logo-isleta-ayuda.png', 'images/recursos/*.webp', 'ayuda-helpndoc/**/*'],
+        globPatterns: ['index.html', 'registerSW.js', 'assets/**/*.{js,css,png,svg,woff,woff2}', 'images/logo-isleta-ayuda.webp', 'images/recursos/*.webp', 'ayuda-helpndoc/**/*'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api(?:[/?]|$)/, /^\/auth(?:[/?]|$)/, /^\/ayuda-helpndoc(?:[/?]|$)/, ...(apiPattern ? [apiPattern] : [])],
         cleanupOutdatedCaches: true,

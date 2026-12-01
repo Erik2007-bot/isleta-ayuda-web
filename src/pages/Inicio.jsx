@@ -18,7 +18,9 @@ export default function Inicio() {
 
             <div className="inicio__branding">
                 <img
-                    src="/images/logo-isleta-ayuda.png"
+                    src="/images/logo-isleta-ayuda.webp"
+                    width={228}
+                    height={152}
                     alt=""
                     className="inicio__logo"
                 />
