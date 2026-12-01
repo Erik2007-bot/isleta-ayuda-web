@@ -82,7 +82,9 @@ Tras el login, React consulta `GET /api/auth/me` con `Authorization: Bearer <tok
 
 ## Prototipado y capturas
 
-Estas capturas muestran la aplicación en uso. El enlace al prototipo de Figma está pendiente.
+Estas capturas muestran la aplicación en uso. 
+
+**Prototipo interactivo:** [Ver diseño de Isleta Ayuda en Figma](https://www.figma.com/proto/jFZvacuiHO6zBp27or2ibS/Isleta_Ayuda_Prot?node-id=2-3&t=aSEiXoBh0usChkFp-1)
 
 ![Inicio móvil de Isleta Ayuda](documentacion/capturas/inicio.png)
 
