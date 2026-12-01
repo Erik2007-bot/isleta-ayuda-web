@@ -164,3 +164,5 @@ El Service Worker está desactivado en `npm run dev`. Usa un build de producció
 - [Repositorio del backend](https://github.com/Erik2007-bot/isleta-ayuda-backend), con la implementación de Spring Boot y la documentación de autenticación y del modelo de datos.
 - [Documentación de usuario de HelpNDoc](public/ayuda-helpndoc/index.html), disponible desde `/ayuda` cuando la aplicación está en ejecución.
 - [Configuración de ejemplo del frontend](.env.example) y [configuración de Vite y de la PWA](vite.config.js).
+
+**Resumen de la entrega final de DAD:** [Consultar resumen.md](resumen.md)
