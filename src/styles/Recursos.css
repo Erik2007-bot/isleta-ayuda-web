@@ -98,6 +98,15 @@
   overflow-wrap: anywhere;
 }
 
+.recurso-card__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: var(--color-surface-secondary);
+}
+
 .recurso-card h2 {
   margin: 0 0 12px;
   color: var(--color-text);

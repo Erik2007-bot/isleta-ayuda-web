@@ -106,6 +106,56 @@ test("la ayuda conserva temas, índice, búsqueda e imagen sin conexión", async
   await expect.poll(() => imagen.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
+test("las tarjetas filtran recursos e ilustran categorías con imágenes locales disponibles offline", async ({ page, context }) => {
+  await context.route("**/api/recursos", (route) => route.fulfill({ json: [
+    { id: 1, nombre: "Comedor vecinal", categorias: [{ nombre: "Alimentación", slug: "alimentacion" }] },
+    { id: 2, nombre: "Rutas del barrio", categorias: ["Formación"] },
+    { id: 3, nombre: "Centro de salud", categorias: [] },
+    { id: 4, nombre: "Información vecinal", categorias: [] },
+  ] }));
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/recursos");
+  await page.getByRole("button", { name: "Activar modo oscuro" }).click();
+  await expect(page.locator("article img")).toHaveCount(4);
+  for (const [alt, archivo] of [
+    ["Cuenco de comida caliente", "alimentacion"],
+    ["Libro abierto", "formacion"],
+    ["Corazón con una línea de pulso", "salud"],
+    ["Marcador de ubicación de un recurso", "general"],
+  ]) {
+    const imagen = page.getByRole("img", { name: alt });
+    await expect(imagen).toHaveAttribute("src", `/images/recursos/${archivo}.webp`);
+    await expect(imagen).toHaveAttribute("loading", "lazy");
+  }
+  await page.getByLabel("Filtrar por categoría").selectOption("Formación");
+  await expect(page.locator("article")).toHaveCount(1);
+  await expect(page.getByRole("img", { name: "Libro abierto" })).toBeVisible();
+  await page.getByRole("searchbox").fill("comedor");
+  await page.getByRole("searchbox").press("Enter");
+  await expect(page.locator("article")).toHaveCount(0);
+  await page.getByRole("button", { name: /Limpiar categoría/ }).click();
+  const imagen = page.getByRole("img", { name: "Cuenco de comida caliente" });
+  await expect(imagen).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await context.unrouteAll();
+  await context.setOffline(true);
+  const anchos = await page.evaluate(() => Promise.all(
+    ["alimentacion", "apoyo", "empleo", "formacion", "general", "salud", "vivienda"].map(async (archivo) => {
+      const imagen = new Image();
+      imagen.src = `/images/recursos/${archivo}.webp`;
+      await imagen.decode();
+      return imagen.naturalWidth;
+    }),
+  ));
+  expect(anchos).toEqual(Array(7).fill(640));
+  await imagen.evaluate((img) => { img.src = "/images/recursos/ausente.webp"; });
+  const fallback = page.getByRole("img", { name: "Marcador de ubicación de un recurso" });
+  await expect(fallback).toHaveAttribute("src", "/images/recursos/general.webp");
+  await expect.poll(() => fallback.evaluate((img) => img.naturalWidth)).toBe(640);
+});
+
 test("login y perfil funcionan sin guardar API, JWT ni datos privados en Cache Storage", async ({ page, context }) => {
   const token = "pwa-token-solo-para-pruebas";
   const email = "pwa-privado@example.invalid";

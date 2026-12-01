@@ -2,7 +2,7 @@ function texto(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function normalizar(value) {
+export function normalizar(value) {
   return texto(value).normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es");
 }
 
