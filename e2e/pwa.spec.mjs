@@ -87,6 +87,25 @@ test("navegación offline conserva URL, tema, interfaz responsive y error accesi
   await expect(page.locator(".connection-status")).toBeEmpty();
 });
 
+test("la ayuda conserva temas, índice, búsqueda e imagen sin conexión", async ({ page, context }) => {
+  await page.getByRole("link", { name: "Ayuda", exact: true }).filter({ visible: true }).click();
+  const ayuda = page.frameLocator('iframe[title="Documentación de Isleta Ayuda"]');
+  await expect(ayuda.locator("#toc a")).toHaveCount(5);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(ayuda.locator("#toc a")).toHaveCount(5);
+  await ayuda.locator("#tab-index").click();
+  await expect(ayuda.locator("#keywords a").filter({ hasText: "apariencia" })).toBeVisible();
+  await ayuda.locator("#tab-search").click();
+  await ayuda.locator("#input-search").fill("recursos");
+  await ayuda.locator("#input-search").press("Enter");
+  await expect(ayuda.locator("#search-tree a").first()).toBeVisible();
+  await ayuda.locator("#tab-contents").click();
+  await ayuda.locator('#toc a[href="Inicioynavegacion.html"]').click();
+  const imagen = ayuda.locator('img[src*="Nuevo"]');
+  await expect.poll(() => imagen.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
 test("login y perfil funcionan sin guardar API, JWT ni datos privados en Cache Storage", async ({ page, context }) => {
   const token = "pwa-token-solo-para-pruebas";
   const email = "pwa-privado@example.invalid";

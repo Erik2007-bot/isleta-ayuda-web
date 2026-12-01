@@ -1,0 +1,7 @@
+.ayuda-documentacion {
+  display: block;
+  width: 100%;
+  height: max(360px, 70dvh);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
