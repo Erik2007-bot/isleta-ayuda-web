@@ -3,6 +3,7 @@ import { Download, ExternalLink, FileChartColumn, RotateCcw, Search } from "luci
 import { useAuth } from "../auth/AuthContext";
 import { getRecursos } from "../services/recursos";
 import { opcionesInforme } from "../services/informes";
+import AccionesInforme from "../components/ui/AccionesInforme";
 import "../styles/Informes.css";
 
 const inicial = { idCategoria: null, idOrganizacion: null, busqueda: "" };
@@ -20,6 +21,7 @@ function InformeRecursos() {
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
   const [url, setUrl] = useState("");
+  const [id, setId] = useState(null);
   const [visible, setVisible] = useState(false);
   const visorDisponible = navigator.pdfViewerEnabled !== false;
   const peticion = useRef(null);
@@ -44,6 +46,7 @@ function InformeRecursos() {
     setCargando(false);
     setError("");
     setUrl("");
+    setId(null);
     setVisible(false);
     setFiltros(valores);
   }
@@ -56,8 +59,11 @@ function InformeRecursos() {
     peticion.current = controller;
     setCargando(true);
     try {
-      const pdf = await generarInforme({ ...filtros, busqueda: filtros.busqueda.trim() }, controller.signal);
-      if (!controller.signal.aborted) setUrl(URL.createObjectURL(pdf));
+      const resultado = await generarInforme({ ...filtros, busqueda: filtros.busqueda.trim() }, controller.signal);
+      if (!controller.signal.aborted) {
+        setUrl(URL.createObjectURL(resultado.pdf));
+        setId(resultado.id);
+      }
     } catch (err) {
       if (!controller.signal.aborted) setError(err.message || "No se pudo abrir el documento.");
     } finally {
@@ -123,6 +129,8 @@ function InformeRecursos() {
               }}><Download />Descargar PDF</a>}
           </div>}
         </div>
+        {visible && id && <AccionesInforme key={id} id={id} />}
+        {visible && !id && <p role="alert">Solo está disponible el PDF. Genera otro informe para exportar o enviar.</p>}
         {url && !visorDisponible && <p>Usa «Abrir PDF» para ver el informe en el visor de tu dispositivo.</p>}
         {url && visorDisponible && (
           <iframe title="Informe de recursos en PDF" src={url + "#toolbar=0&view=FitH"}

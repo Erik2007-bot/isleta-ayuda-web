@@ -17,6 +17,8 @@ export default function AuthProvider({ children }) {
     ...state,
     puedeInformar: ["USER", "ADMIN"].includes(state.user?.rol),
     generarInforme: session.generarInforme,
+    enviarInforme: session.enviarInforme,
+    exportarCsv: session.exportarCsv,
     login: session.login,
     logout: session.logout,
     refreshProfile: session.refreshProfile,
