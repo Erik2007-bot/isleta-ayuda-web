@@ -1,6 +1,7 @@
 import { getProfile, submitAuth, updateProfileName } from "../services/auth.js";
+import { solicitarInforme, usarInforme } from "../services/informes.js";
 
-export function createAuthSession(api = { getProfile, submitAuth, updateProfileName }) {
+export function createAuthSession(api = { getProfile, submitAuth, updateProfileName, solicitarInforme, usarInforme }) {
   let snapshot = { user: null, expiresAt: null, message: "", savingName: false };
   let token = null;
   let generation = 0;
@@ -45,6 +46,20 @@ export function createAuthSession(api = { getProfile, submitAuth, updateProfileN
     publish({ user, expiresAt, message: "", savingName: false });
     checkExpiry();
   }
+  async function operarInforme(operacion, ...argumentos) {
+    checkExpiry();
+    if (!token) throw new Error("Inicia sesión para generar informes.");
+    const attempt = generation;
+    try {
+      const resultado = await operacion(token, ...argumentos);
+      checkExpiry();
+      if (attempt !== generation) throw new Error("La sesión ha cambiado.");
+      return resultado;
+    } catch (error) {
+      if (attempt === generation && error.status === 401) logout("Tu sesión ha caducado. Inicia sesión de nuevo.");
+      throw error;
+    }
+  }
   function refreshProfile() {
     return requestProfile((currentToken) => api.getProfile(currentToken));
   }
@@ -77,5 +92,8 @@ export function createAuthSession(api = { getProfile, submitAuth, updateProfileN
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     getSnapshot: () => snapshot,
     login, logout, refreshProfile, saveProfileName, checkExpiry,
+    generarInforme: (filtros, signal) => operarInforme(api.solicitarInforme, filtros, signal),
+    exportarCsv: (id, signal) => operarInforme(api.usarInforme, id, null, signal),
+    enviarInforme: (id, email, signal) => operarInforme(api.usarInforme, id, email, signal),
   };
 }

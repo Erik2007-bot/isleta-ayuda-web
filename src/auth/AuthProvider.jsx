@@ -15,6 +15,10 @@ export default function AuthProvider({ children }) {
   }, [session]);
   const auth = {
     ...state,
+    puedeInformar: ["USER", "ADMIN"].includes(state.user?.rol),
+    generarInforme: session.generarInforme,
+    enviarInforme: session.enviarInforme,
+    exportarCsv: session.exportarCsv,
     login: session.login,
     logout: session.logout,
     refreshProfile: session.refreshProfile,
